@@ -1,0 +1,102 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: botfolio
+      POSTGRES_USER: botfolio
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-changeme}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - internal
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    networks:
+      - internal
+
+  django:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    command: daphne -b 0.0.0.0 -p 8000 botfolio.asgi:application
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - internal
+    volumes:
+      - ./backend:/app
+
+  celery:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    command: celery -A botfolio worker --loglevel=info --concurrency=2
+    env_file:
+      - .env
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - internal
+    volumes:
+      - ./backend:/app
+
+  openclaw:
+    build:
+      context: ./openclaw_agent
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      # Credentials are delivered per-cycle by Django's bot-config API.
+      # Only infrastructure config is needed here — no API keys in env vars.
+      DJANGO_BASE_URL: http://django:8000
+      OPENCLAW_BOT_TOKEN: ${OPENCLAW_BOT_TOKEN}
+      TRADE_NOTIONAL_USD: ${TRADE_NOTIONAL_USD:-1000.0}
+      RUN_INTERVAL_MINUTES: ${RUN_INTERVAL_MINUTES:-15}
+    depends_on:
+      - django
+    networks:
+      - internal
+    # No host filesystem mounts — OpenClaw runs fully isolated.
+    # Allowed outbound domains (enforce at network/firewall level):
+    #   - data.alpaca.markets       (market-data skill)
+    #   - query2.finance.yahoo.com  (market-data fallback)
+    #   - api.anthropic.com         (Claude Haiku, strategy-analyzer)
+    #   - django:8000               (trade-orchestrator, internal only)
+
+  frontend:
+    image: node:24-alpine
+    working_dir: /app
+    volumes:
+      - ./frontend:/app          # source files — live editing works
+      - frontend_node_modules:/app/node_modules  # anonymous volume keeps Linux binaries off the Windows host
+    ports:
+      - "5173:5173"
+    environment:
+      VITE_PROXY_TARGET: http://django:8000
+      VITE_WS_TARGET: ws://django:8000
+    command: sh -c "npm install && npm run dev"
+    depends_on:
+      - django
+    networks:
+      - internal
+
+volumes:
+  postgres_data:
+  frontend_node_modules:
+
+networks:
+  internal:
+    driver: bridge

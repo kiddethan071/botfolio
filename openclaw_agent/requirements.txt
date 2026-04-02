@@ -1,0 +1,7 @@
+anthropic==0.40.*
+alpaca-py==0.29.*
+yfinance==0.2.*
+pandas==2.2.*
+requests==2.32.*
+schedule==1.2.*
+python-decouple==3.8

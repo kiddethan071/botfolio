@@ -1,0 +1,21 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python3:*)",
+      "Bash(pip install:*)",
+      "Bash(pip show:*)",
+      "Bash(pip3 install:*)",
+      "Bash(pacman -S mingw-w64-ucrt-x86_64-python-lxml)",
+      "Bash(pip3 download:*)",
+      "Bash(py:*)",
+      "Bash(docker compose:*)",
+      "Bash(curl:*)",
+      "Bash(npm --version)",
+      "Bash(npm install:*)",
+      "Bash(npx vite:*)",
+      "Bash(kill %1)",
+      "Bash(cmd /c \"rd /s /q C:\\\\Projects\\\\botfolio\\\\frontend\\\\node_modules\")",
+      "WebSearch"
+    ]
+  }
+}

@@ -1,0 +1,41 @@
+# Django core
+Django==5.1.*
+djangorestframework==3.15.*
+django-cors-headers==4.4.*
+
+# Auth
+djangorestframework-simplejwt==5.3.*
+
+# Database
+psycopg2-binary==2.9.*
+
+# Async / WebSockets
+channels==4.1.*
+channels-redis==4.2.*
+daphne==4.1.*
+
+# Task queue
+celery==5.4.*
+redis==5.0.*
+
+# Encryption
+cryptography==43.*
+
+# Password hashing for bot tokens
+bcrypt==4.2.*
+
+# Alpaca SDK (Phase 2 — install now to avoid later migration issues)
+alpaca-py==0.29.*
+
+# Market data fallback
+yfinance==0.2.*
+
+# ASGI server
+gunicorn==23.*
+uvicorn==0.30.*
+
+# Environment
+python-decouple==3.8
+
+# Utilities
+structlog==24.*

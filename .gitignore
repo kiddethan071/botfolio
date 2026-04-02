@@ -1,0 +1,47 @@
+# Environment & secrets — NEVER commit
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+.venv/
+venv/
+env/
+
+# Django
+*.log
+local_settings.py
+db.sqlite3
+
+# Node / frontend
+node_modules/
+frontend/build/
+frontend/.env.local
+
+# OpenClaw local workspace
+openclaw_agent/workspace/
+openclaw_agent/.claw_state/
+openclaw_agent/logs/
+
+# Docker
+.docker/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
